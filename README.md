@@ -3,7 +3,7 @@ I used C code (industry standard), Moore-style for safety-critical outputs (moto
 
 
 
-FSM state diagram using plantUML
+FSM State Flow diagram using plantUML
 ![alt text][def]
 
 [def]: image.png
