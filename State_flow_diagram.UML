@@ -1,0 +1,86 @@
+@startuml
+[*] --> IDLE
+
+state IDLE{
+[*] --> WaitingforInputs
+WaitingforInputs: LED: Green(Solid)\nDisplay: "Enter Passcode"
+}
+
+IDLE --> CHECK_PASSCODE: EVT_PASSCODE_ENTERED
+
+state CHECK_PASSCODE{
+[*]-->validating
+validating: Verifying Code\n(internal)
+}
+
+CHECK_PASSCODE -->OPENING_DOOR : EVT_PASSCODE_CORRECT
+CHECK_PASSCODE -->ERROR : EVT_PASSCODE_WRONG
+
+state OPENING_DOOR{
+[*]--> MotorForward
+MotorForward : Motor : Forward\ntimer : start(10s Max)
+}
+
+OPENING_DOOR --> DOOR_OPEN : EVT_DOOR_OPENED
+OPENING_DOOR --> CLOSING_DOOR : EVT_EMERGENCY_BUTTON\nEVT_MOTOR_STALL
+
+state CLOSING_DOOR {
+    [*] --> MotorReverse
+    MotorReverse : Motor: REVERSE\nTimer: Active
+}
+
+CLOSING_DOOR --> IDLE : EVT_DOOR_CLOSED
+
+state DOOR_OPEN {
+    [*] --> DoorFullyOpen
+    DoorFullyOpen : Door: OPEN\nLED: Blue (solid)
+}
+
+DOOR_OPEN --> POWERING_ROOM : (auto)
+
+state POWERING_ROOM {
+    [*] --> EnableRelay
+    EnableRelay : Relay: ON\nWait 500ms for stability
+}
+
+POWERING_ROOM --> TURN_ON_DESKTOP : EVT_POWER_OK
+POWERING_ROOM --> ERROR : EVT_POWER_FAIL
+
+state TURN_ON_DESKTOP {
+    [*] --> WakePC
+    WakePC : GPIO pulse (PC power btn)
+}
+
+TURN_ON_DESKTOP --> IDLE : (auto, success)
+
+state ERROR {
+    [*] --> AlertUser
+    AlertUser : Buzzer + Red LED\nEnsure motor STOP
+}
+
+ERROR --> CLOSING_DOOR : (auto if door not closed)
+
+state EMERGENCY_STOP {
+    [*] --> ForceClose
+    ForceClose : Immediate motor reverse\nBypass all logic
+}
+
+EMERGENCY_STOP --> CLOSING_DOOR : (always)
+
+note right of OPENING_DOOR
+  Safety: Timeout or stall
+  forces transition to
+  CLOSING_DOOR
+end note
+
+note right of POWERING_ROOM
+  Power must be stable
+  before waking PC
+end note
+
+
+
+
+
+
+@enduml
