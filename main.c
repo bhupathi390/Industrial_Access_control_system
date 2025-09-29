@@ -29,7 +29,7 @@ typedef enum {
     EVT_DESKTOP_ON_ACK        // Optional: feedback from PC
 } event_t;
 
-
+void 
 static system_state_t current_state = STATE_IDLE;
 
 void fsm_update(event_t event) {
